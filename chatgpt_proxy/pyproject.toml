@@ -15,7 +15,7 @@ license-files = ["LICENSE"]
 # TODO: asyncpg-stubs version must match asyncpg version
 #   exactly! This is currently not forced! Fix me!
 dependencies = [
-    "aiocache[redis,msgpack]>=0.12.3",
+    "aiocache[valkey,msgpack]",
     "asyncpg>=0.31.0",
     "asyncpg-stubs>=0.31.3",
     "click>=8.4.2",
@@ -30,6 +30,10 @@ dependencies = [
     "ujson>=6.0.0",
     "winloop>=0.6.3 ; platform_system == 'Windows'",
 ]
+
+# Experimental: aiocache (and its Glide dependency) from tuokri forks.
+[tool.uv.sources]
+aiocache = { git = "https://github.com/tuokri/aiocache.git", branch = "experimental" }
 
 [build-system]
 requires = ["hatchling", "uv-dynamic-versioning"]
