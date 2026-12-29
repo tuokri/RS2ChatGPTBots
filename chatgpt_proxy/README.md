@@ -31,3 +31,12 @@ To run the test suite in a POSIX shell:
     uv run pytest -s --cov=chatgpt_proxy --cov-report html:cov_html --cov-report xml:coverage.xml
 )
 ```
+
+## Development TODOs
+
+- [ ] Align the Python project structure with the standard uv layout.
+- [ ] Add a reusable Dockerfile and scripts for Windows and Linux to run pytest
+  inside a container with the same services as CI.
+- [ ] Replace mypy with ty.
+- [ ] Configure Ruff to enforce one import per line. See the
+  [example Ruff configuration](https://raw.githubusercontent.com/tuokri/rs2wapy/refs/heads/make-async-and-modernize/ruff.toml).
