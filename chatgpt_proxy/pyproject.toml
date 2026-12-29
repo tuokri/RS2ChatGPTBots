@@ -16,7 +16,7 @@ license-files = ["LICENSE"]
 #   exactly! This is currently not forced! Fix me!
 dependencies = [
     "aiocache[redis,msgpack]>=0.12.3",
-    "asyncpg>=0.31.0",
+    "asyncpg>=0.32.0",
     "asyncpg-stubs>=0.31.3",
     "click>=8.4.2",
     "httpx>=0.28.1",
