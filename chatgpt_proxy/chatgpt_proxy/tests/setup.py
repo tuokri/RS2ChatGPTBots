@@ -29,9 +29,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
-from asyncpg.pool import PoolConnectionProxy
-
 import chatgpt_proxy
+from chatgpt_proxy import db
 
 
 class Ignored:
@@ -60,7 +59,7 @@ default_test_db_timeout = 30.0
 
 
 async def initialize_test_db(
-        conn: PoolConnectionProxy,
+        conn: db.Connection,
         timeout: float | None = default_test_db_timeout
 ):
     init_db_sql = (_pkg_path_db / "db.sql").read_text()
@@ -68,7 +67,7 @@ async def initialize_test_db(
 
 
 async def seed_test_db(
-        conn: PoolConnectionProxy,
+        conn: db.Connection,
         timeout: float | None = default_test_db_timeout
 ):
     seed_db_sql = (_pkg_path_tests / "seed.sql").read_text()
@@ -76,7 +75,7 @@ async def seed_test_db(
 
 
 async def drop_test_db(
-        conn: PoolConnectionProxy,
+        conn: db.Connection,
         timeout: float | None = default_test_db_timeout
 ):
     await conn.execute(
@@ -86,7 +85,7 @@ async def drop_test_db(
 
 
 async def create_test_db(
-        conn: PoolConnectionProxy,
+        conn: db.Connection,
         timeout: float | None = default_test_db_timeout
 ):
     await conn.execute(

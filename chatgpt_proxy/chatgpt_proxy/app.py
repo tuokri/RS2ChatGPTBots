@@ -45,6 +45,7 @@ from py_markdown_table.markdown_table import markdown_table
 from sanic import Blueprint
 from sanic.response import HTTPResponse
 
+from chatgpt_proxy import db
 from chatgpt_proxy.auth import auth
 from chatgpt_proxy.auth import check_and_inject_game
 from chatgpt_proxy.auth import is_real_game_server
@@ -286,7 +287,7 @@ def format_base_prompt_consecutive(
 
 
 async def get_scoreboard_markdown_table(
-        conn: queries.Connection,
+        conn: db.Connection,
         game_id: str,
 ) -> tuple[int, str]:
     players = await queries.select_game_players(conn, game_id)
@@ -304,7 +305,7 @@ async def get_scoreboard_markdown_table(
 
 
 async def get_kills_markdown_table(
-        conn: queries.Connection,
+        conn: db.Connection,
         game_id: str,
         from_time: datetime.datetime,
 ) -> tuple[int, str]:
@@ -328,7 +329,7 @@ async def get_kills_markdown_table(
 
 
 async def get_chat_messages_markdown_table(
-        conn: queries.Connection,
+        conn: db.Connection,
         game_id: str,
         from_time: datetime.datetime,
 ) -> tuple[int, str]:

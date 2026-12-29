@@ -29,6 +29,7 @@ import asyncpg
 import pytest
 import pytest_asyncio
 
+from chatgpt_proxy import db
 from chatgpt_proxy.db import pool_acquire
 from chatgpt_proxy.db import queries
 from chatgpt_proxy.gen_api_key import async_main
@@ -41,7 +42,7 @@ _db_timeout = default_test_db_timeout
 
 
 @pytest_asyncio.fixture
-async def gen_api_key_fixture() -> AsyncGenerator[asyncpg.pool.PoolConnectionProxy]:
+async def gen_api_key_fixture() -> AsyncGenerator[db.Connection]:
     db_fixture_pool = await asyncpg.create_pool(
         dsn=setup.db_base_url,
         min_size=1,

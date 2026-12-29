@@ -20,22 +20,46 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
-"""Database connection and caching utilities."""
+"""Database connection interface and pool helpers."""
 
 from collections.abc import AsyncIterator
-from contextlib import AsyncExitStack, asynccontextmanager
+from contextlib import AbstractAsyncContextManager, AsyncExitStack, asynccontextmanager
+from typing import Any, Protocol
 
-from asyncpg import Pool
-from asyncpg.pool import PoolConnectionProxy
+from asyncpg import Pool, Record
 
 _default_acquire_timeout = 5.0
+
+
+class Connection(Protocol):
+    """Operations shared by direct and pooled connections, excluding ownership."""
+
+    async def execute(
+            self, query: str, *args: object, timeout: float | None = None,
+    ) -> str: ...
+
+    async def fetch(
+            self, query: str, *args: object, timeout: float | None = None,
+    ) -> list[Record]: ...
+
+    async def fetchrow(
+            self, query: str, *args: object, timeout: float | None = None,
+    ) -> Record | None: ...
+
+    async def fetchval(
+            self, query: str, *args: object, timeout: float | None = None,
+    ) -> Any: ...
+
+    def transaction(self) -> AbstractAsyncContextManager[None]: ...
+
+    def get_server_pid(self) -> int: ...
 
 
 @asynccontextmanager
 async def pool_acquire(
         pool: Pool,
         timeout: float = _default_acquire_timeout,
-) -> AsyncIterator[PoolConnectionProxy]:
+) -> AsyncIterator[Connection]:
     async with pool.acquire(timeout=timeout) as conn:
         yield conn
 
@@ -45,7 +69,7 @@ async def pool_acquire_many(
         pool: Pool,
         count: int,
         timeout: float = _default_acquire_timeout,
-) -> AsyncIterator[list[PoolConnectionProxy]]:
+) -> AsyncIterator[list[Connection]]:
     async with AsyncExitStack() as stack:
         conns = [
             await stack.enter_async_context(pool_acquire(pool, timeout))

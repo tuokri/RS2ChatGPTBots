@@ -41,6 +41,7 @@ from sanic.log import access_logger as sanic_access_logger
 from sanic.log import logger as sanic_logger
 from sanic_testing.reusable import ReusableClient
 
+from chatgpt_proxy import db
 from chatgpt_proxy.tests import setup  # noqa: E402
 
 setup.common_test_setup()
@@ -141,7 +142,7 @@ ApiFixtureTuple = tuple[
     ReusableClient,
     respx.MockRouter,
     respx.MockRouter,
-    asyncpg.pool.PoolConnectionProxy,
+    db.Connection,
 ]
 
 

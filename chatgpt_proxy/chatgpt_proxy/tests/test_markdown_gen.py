@@ -26,6 +26,7 @@ import asyncpg
 import pytest
 import pytest_asyncio
 
+from chatgpt_proxy import db
 from chatgpt_proxy.db import pool_acquire
 from chatgpt_proxy.tests import setup
 from chatgpt_proxy.tests.setup import common_test_setup
@@ -42,13 +43,13 @@ _db_timeout = default_test_db_timeout
 
 
 @pytest_asyncio.fixture
-async def markdown_gen_fixture() -> AsyncGenerator[asyncpg.pool.PoolConnectionProxy]:
+async def markdown_gen_fixture() -> AsyncGenerator[db.Connection]:
     raise NotImplementedError
 
 
 @pytest_asyncio.fixture
 async def maintenance_fixture(
-) -> AsyncGenerator[asyncpg.pool.PoolConnectionProxy]:
+) -> AsyncGenerator[db.Connection]:
     db_fixture_pool = await asyncpg.create_pool(
         dsn=setup.db_base_url,
         min_size=1,

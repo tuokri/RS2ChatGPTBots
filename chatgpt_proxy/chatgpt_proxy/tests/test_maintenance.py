@@ -38,6 +38,7 @@ import pytest
 import pytest_asyncio
 from pytest_loguru.plugin import caplog  # noqa: F401
 
+from chatgpt_proxy import db
 from chatgpt_proxy.auth.auth import is_real_game_server_key_builder
 from chatgpt_proxy.db import queries
 from chatgpt_proxy.tests import setup  # noqa: E402
@@ -60,7 +61,7 @@ _background_tasks = set()
 
 @pytest_asyncio.fixture
 async def maintenance_fixture(
-) -> AsyncGenerator[asyncpg.pool.PoolConnectionProxy]:
+) -> AsyncGenerator[db.Connection]:
     global _task_exception
     _task_exception = None
 

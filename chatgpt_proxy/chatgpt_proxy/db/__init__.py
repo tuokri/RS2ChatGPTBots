@@ -1,11 +1,10 @@
-from . import models
-from . import queries
-from .db import pool_acquire
-from .db import pool_acquire_many
+from . import models, queries
+from .db import Connection, pool_acquire, pool_acquire_many
 
 __all__ = [
+    "Connection",
     "models",
-    "queries",
     "pool_acquire",
     "pool_acquire_many",
+    "queries",
 ]

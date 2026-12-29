@@ -25,14 +25,11 @@
 import datetime
 import ipaddress
 
-import asyncpg
 from asyncpg import Record
 from pypika import Order, Table
 from pypika.queries import QueryBuilder
 
-from chatgpt_proxy.db import models
-
-type Connection = asyncpg.Connection | asyncpg.pool.PoolConnectionProxy
+from . import db, models
 
 _default_conn_timeout = 15.0
 
@@ -48,7 +45,7 @@ IGNORED = Ignored()
 
 
 async def insert_game(
-        conn: Connection,
+        conn: db.Connection,
         game_id: str,
         level: str,
         game_server_address: ipaddress.IPv4Address,
@@ -92,7 +89,7 @@ def build_update_game_query(
 
 
 async def update_game(
-        conn: Connection,
+        conn: db.Connection,
         game_id: str,
         stop_time: datetime.datetime | Ignored = IGNORED,
         openai_previous_response_id: str | Ignored = IGNORED,
@@ -111,7 +108,7 @@ async def update_game(
 #       For now, assume we only ever want to select by game_id and
 #       return all columns even if it is wasteful.
 async def select_game(
-        conn: Connection,
+        conn: db.Connection,
         game_id: str,
         timeout: float | None = _default_conn_timeout,
 ) -> models.Game | None:
@@ -133,7 +130,7 @@ async def select_game(
 
 # TODO: select * or do we need a way to specify columns?
 async def select_games(
-        conn: Connection,
+        conn: db.Connection,
         timeout: float | None = _default_conn_timeout,
 ) -> list[models.Game]:
     games = await conn.fetch(
@@ -150,7 +147,7 @@ async def select_games(
 
 
 async def upsert_game_objective_state(
-        conn: Connection,
+        conn: db.Connection,
         state: models.GameObjectiveState,
         timeout: float | None = _default_conn_timeout,
 ) -> bool:
@@ -173,7 +170,7 @@ async def upsert_game_objective_state(
 
 
 async def delete_completed_games(
-        conn: Connection,
+        conn: db.Connection,
         game_expiration: datetime.timedelta,
         timeout: float | None = _default_conn_timeout,
 ) -> str:
@@ -191,7 +188,7 @@ async def delete_completed_games(
 
 # TODO: add the rest of cols here if needed?
 async def select_game_server_api_key(
-        conn: Connection,
+        conn: db.Connection,
         game_server_address: ipaddress.IPv4Address,
         game_server_port: int,
         timeout: float | None = _default_conn_timeout,
@@ -210,7 +207,7 @@ async def select_game_server_api_key(
 
 
 async def select_game_server_api_keys(
-        conn: Connection,
+        conn: db.Connection,
         timeout: float | None = _default_conn_timeout,
 ) -> list[Record]:
     return await conn.fetch(
@@ -223,7 +220,7 @@ async def select_game_server_api_keys(
 
 
 async def insert_game_server_api_key(
-        conn: Connection,
+        conn: db.Connection,
         issued_at: datetime.datetime,
         expires_at: datetime.datetime,
         token_hash: bytes,
@@ -249,7 +246,7 @@ async def insert_game_server_api_key(
 
 
 async def game_exists(
-        conn: Connection,
+        conn: db.Connection,
         game_id: str,
         timeout: float | None = _default_conn_timeout,
 ) -> bool:
@@ -265,7 +262,7 @@ async def game_exists(
 
 
 async def delete_old_api_keys(
-        conn: Connection,
+        conn: db.Connection,
         leeway: datetime.timedelta,
         timeout: float | None = _default_conn_timeout,
 ) -> str:
@@ -281,7 +278,7 @@ async def delete_old_api_keys(
 
 
 async def select_openai_query(
-        conn: Connection,
+        conn: db.Connection,
         openai_response_id: str,
         timeout: float | None = _default_conn_timeout,
 ) -> models.OpenAIQuery | None:
@@ -303,7 +300,7 @@ async def select_openai_query(
 
 
 async def insert_openai_query(
-        conn: Connection,
+        conn: db.Connection,
         game_id: str,
         time: datetime.datetime,
         game_server_address: ipaddress.IPv4Address,
@@ -332,7 +329,7 @@ async def insert_openai_query(
 
 
 async def insert_game_chat_message(
-        conn: Connection,
+        conn: db.Connection,
         game_id: str,
         message: str,
         send_time: datetime.datetime,
@@ -362,7 +359,7 @@ async def insert_game_chat_message(
 
 
 async def insert_game_kill(
-        conn: Connection,
+        conn: db.Connection,
         game_id: str,
         kill_time: datetime.datetime,
         killer_name: str,
@@ -397,7 +394,7 @@ async def insert_game_kill(
 
 
 async def delete_game_player(
-        conn: Connection,
+        conn: db.Connection,
         game_id: str,
         player_id: int,
         timeout: float | None = _default_conn_timeout,
@@ -416,7 +413,7 @@ async def delete_game_player(
 
 
 async def upsert_game_player(
-        conn: Connection,
+        conn: db.Connection,
         game_id: str,
         player_id: int,
         name: str,
@@ -446,7 +443,7 @@ async def upsert_game_player(
 
 
 async def select_game_players(
-        conn: Connection,
+        conn: db.Connection,
         game_id: str,
         timeout: float | None = _default_conn_timeout,
 ) -> list[models.GamePlayer]:
@@ -467,7 +464,7 @@ async def select_game_players(
 
 
 async def select_game_player(
-        conn: Connection,
+        conn: db.Connection,
         game_id: str,
         player_id: int,
         timeout: float | None = _default_conn_timeout,
@@ -497,7 +494,7 @@ async def select_game_player(
 
 
 async def game_player_exists(
-        conn: Connection,
+        conn: db.Connection,
         game_id: str,
         player_id: int,
         timeout: float | None = _default_conn_timeout,
@@ -516,7 +513,7 @@ async def game_player_exists(
 
 
 async def select_game_kills(
-        conn: Connection,
+        conn: db.Connection,
         game_id: str | None = None,
         kill_time_from: datetime.datetime | None = None,
         limit: int | None = None,
@@ -544,7 +541,7 @@ async def select_game_kills(
 
 
 async def select_game_chat_messages(
-        conn: Connection,
+        conn: db.Connection,
         game_id: str | None = None,
         send_time_from: datetime.datetime | None = None,
         limit: int | None = None,
@@ -572,7 +569,7 @@ async def select_game_chat_messages(
 
 
 async def increment_steam_web_api_queries(
-        conn: Connection,
+        conn: db.Connection,
         timeout: float | None = _default_conn_timeout,
 ) -> None:
     async with conn.transaction():
@@ -587,7 +584,7 @@ async def increment_steam_web_api_queries(
 
 
 async def select_steam_web_api_queries(
-        conn: Connection,
+        conn: db.Connection,
         timeout: float | None = _default_conn_timeout,
 ) -> int:
     record = await conn.fetchrow(
