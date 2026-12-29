@@ -141,7 +141,7 @@ ApiFixtureTuple = tuple[
     ReusableClient,
     respx.MockRouter,
     respx.MockRouter,
-    asyncpg.Connection,
+    asyncpg.pool.PoolConnectionProxy,
 ]
 
 

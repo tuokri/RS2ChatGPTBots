@@ -41,7 +41,7 @@ _db_timeout = default_test_db_timeout
 
 
 @pytest_asyncio.fixture
-async def gen_api_key_fixture() -> AsyncGenerator[asyncpg.Connection]:
+async def gen_api_key_fixture() -> AsyncGenerator[asyncpg.pool.PoolConnectionProxy]:
     db_fixture_pool = await asyncpg.create_pool(
         dsn=setup.db_base_url,
         min_size=1,

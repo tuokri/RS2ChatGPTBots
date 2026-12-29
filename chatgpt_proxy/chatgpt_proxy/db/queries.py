@@ -25,13 +25,14 @@
 import datetime
 import ipaddress
 
-from asyncpg import Connection
+import asyncpg
 from asyncpg import Record
-from pypika import Order
-from pypika import Table
+from pypika import Order, Table
 from pypika.queries import QueryBuilder
 
 from chatgpt_proxy.db import models
+
+type Connection = asyncpg.Connection | asyncpg.pool.PoolConnectionProxy
 
 _default_conn_timeout = 15.0
 

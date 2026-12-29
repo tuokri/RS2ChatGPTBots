@@ -60,7 +60,7 @@ _background_tasks = set()
 
 @pytest_asyncio.fixture
 async def maintenance_fixture(
-) -> AsyncGenerator[asyncpg.Connection]:
+) -> AsyncGenerator[asyncpg.pool.PoolConnectionProxy]:
     global _task_exception
     _task_exception = None
 

@@ -22,15 +22,11 @@
 
 """Database connection and caching utilities."""
 
-import asyncio
-from contextlib import asynccontextmanager
-from typing import AsyncGenerator
-from typing import cast
+from collections.abc import AsyncIterator
+from contextlib import AsyncExitStack, asynccontextmanager
 
-from asyncpg import Connection
 from asyncpg import Pool
-
-from chatgpt_proxy.log import logger
+from asyncpg.pool import PoolConnectionProxy
 
 _default_acquire_timeout = 5.0
 
@@ -39,12 +35,9 @@ _default_acquire_timeout = 5.0
 async def pool_acquire(
         pool: Pool,
         timeout: float = _default_acquire_timeout,
-) -> AsyncGenerator[Connection]:
+) -> AsyncIterator[PoolConnectionProxy]:
     async with pool.acquire(timeout=timeout) as conn:
-        # TODO: what is the best way to handle type-juggling here?
-        # noinspection PyProtectedMember
-        _conn = conn._con  # type: ignore[attr-defined]
-        yield cast(Connection, _conn)
+        yield conn
 
 
 @asynccontextmanager
@@ -52,20 +45,10 @@ async def pool_acquire_many(
         pool: Pool,
         count: int,
         timeout: float = _default_acquire_timeout,
-) -> AsyncGenerator[list[Connection]]:
-    conns: list[Connection] = []
-    try:
-        for _ in range(count):
-            conn_proxy = await pool.acquire(timeout=timeout)
-            # TODO: what is the best way to handle type-juggling here?
-            # noinspection PyProtectedMember
-            conns.append(conn_proxy._con)  # type: ignore[attr-defined]
+) -> AsyncIterator[list[PoolConnectionProxy]]:
+    async with AsyncExitStack() as stack:
+        conns = [
+            await stack.enter_async_context(pool_acquire(pool, timeout))
+            for _ in range(count)
+        ]
         yield conns
-    finally:
-        try:
-            close_tasks = [conn.close(timeout=timeout) for conn in conns]
-            await asyncio.gather(*close_tasks, return_exceptions=True)
-        except Exception as e:
-            logger.debug(
-                "error closing connection: {}: {}",
-                type(e).__name__, e)

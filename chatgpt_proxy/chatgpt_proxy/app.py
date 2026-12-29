@@ -286,7 +286,7 @@ def format_base_prompt_consecutive(
 
 
 async def get_scoreboard_markdown_table(
-        conn: asyncpg.Connection,
+        conn: queries.Connection,
         game_id: str,
 ) -> tuple[int, str]:
     players = await queries.select_game_players(conn, game_id)
@@ -304,7 +304,7 @@ async def get_scoreboard_markdown_table(
 
 
 async def get_kills_markdown_table(
-        conn: asyncpg.Connection,
+        conn: queries.Connection,
         game_id: str,
         from_time: datetime.datetime,
 ) -> tuple[int, str]:
@@ -328,7 +328,7 @@ async def get_kills_markdown_table(
 
 
 async def get_chat_messages_markdown_table(
-        conn: asyncpg.Connection,
+        conn: queries.Connection,
         game_id: str,
         from_time: datetime.datetime,
 ) -> tuple[int, str]:
