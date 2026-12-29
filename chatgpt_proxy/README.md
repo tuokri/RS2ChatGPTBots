@@ -40,3 +40,4 @@ To run the test suite in a POSIX shell:
 - [ ] Replace mypy with ty.
 - [ ] Configure Ruff to enforce one import per line. See the
   [example Ruff configuration](https://raw.githubusercontent.com/tuokri/rs2wapy/refs/heads/make-async-and-modernize/ruff.toml).
+- [ ] Use Conventional Commits syntax for commit messages.
